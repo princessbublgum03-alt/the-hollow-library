@@ -664,9 +664,16 @@ function renderLibrary() {
 }
 
 async function purgeBook(id) {
-  fullTextCache.delete(id);
-  coverCache.delete(id);
-  await purgeBookData(id);
+  try {
+    await purgeBookData(id);
+    fullTextCache.delete(id);
+    coverCache.delete(id);
+    return true;
+  } catch (error) {
+    console.error('Не удалось полностью удалить книгу:', error);
+    toast('Не удалось удалить все данные книги. Проверьте хранилище и повторите попытку.');
+    return false;
+  }
 }
 
 async function showBookMenu(id) {
@@ -744,9 +751,10 @@ async function showBookMenu(id) {
     } else if (act === 'purge') {
       closeSheet();
       if (await confirmDialog('Удалить книгу и все связанные заметки без возможности восстановления?', 'Удалить')) {
-        await purgeBook(id);
-        await loadLibrary();
-        toast('Книга удалена');
+        if (await purgeBook(id)) {
+          await loadLibrary();
+          toast('Книга удалена');
+        }
       }
     }
   });
@@ -786,13 +794,16 @@ async function showTrash() {
       await loadLibrary();
       toast('Книга восстановлена');
     } else if (prg) {
-      await purgeBook(prg.dataset.id);
-      closeSheet();
-      await loadLibrary();
-      toast('Удалено навсегда');
+      if (await purgeBook(prg.dataset.id)) {
+        closeSheet();
+        await loadLibrary();
+        toast('Удалено навсегда');
+      }
     } else if (emp) {
       if (!(await confirmDialog('Очистить корзину безвозвратно?', 'Очистить'))) return;
-      for (const b of deleted) await purgeBook(b.id);
+      for (const b of deleted) {
+        if (!(await purgeBook(b.id))) return;
+      }
       closeSheet();
       await loadLibrary();
       toast('Корзина очищена');
