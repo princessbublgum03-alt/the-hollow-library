@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hollow-library-shell-v6';
+const CACHE_NAME = 'hollow-library-shell-v7';
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const SCOPE_PATH = new URL('./', self.location.href).pathname;
 
@@ -55,6 +55,22 @@ self.addEventListener('fetch', (event) => {
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
 
   const url = new URL(req.url);
+
+  // Cache Google Fonts after a successful online load for offline reading.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        const network = fetch(req).then((res) => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(() => cached);
+        return cached || network;
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
