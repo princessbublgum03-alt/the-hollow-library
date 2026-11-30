@@ -205,6 +205,11 @@ test('public/ static assets use relative paths for GitHub Pages subfolder deploy
   const pubDir = path.resolve(process.cwd(), 'public');
 
   const html = fs.readFileSync(path.join(pubDir, 'index.html'), 'utf8');
+  assert.equal((html.match(/fonts\\.googleapis\\.com\\/css2/g) || []).length, 1, 'Google Fonts should be loaded through one combined stylesheet request');
+  assert.ok(html.includes('family=Atkinson+Hyperlegible+Next'));
+  assert.ok(html.includes('family=Literata'));
+  assert.ok(html.includes('family=JetBrains+Mono'));
+
   assert.ok(html.includes('</html>'), 'index.html must have closing </html>');
   for (const requiredId of [
     'id="boot"',
