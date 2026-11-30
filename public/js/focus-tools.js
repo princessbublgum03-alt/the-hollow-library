@@ -59,11 +59,14 @@ const BEELINE_PALETTES = {
   graphite: { start: '#86b7f7', mid: '#d0d2d6', end: '#e29a7d' },
   sepia: { start: '#8cb3d9', mid: '#d6c7b2', end: '#e08e6d' },
   forest: { start: '#82b8d4', mid: '#c2cfc7', end: '#d99a74' },
-  void: { start: '#7aa2d4', mid: '#a8a8a8', end: '#c7856d' }
+  void: { start: '#7aa2d4', mid: '#a8a8a8', end: '#c7856d' },
+  oldbook: { start: '#245b91', mid: '#493b2d', end: '#8a2938' },
+  sage: { start: '#24558b', mid: '#34483a', end: '#8a3445' },
+  rose: { start: '#315b94', mid: '#49323b', end: '#9a3b4d' }
 };
 
 export function getBeeLinePalette(theme) {
-  return BEELINE_PALETTES[theme] || BEELINE_PALETTES.abyss;
+  return BEELINE_PALETTES[theme] || BEELINE_PALETTES.parchment;
 }
 
 function parseHex(hex) {
