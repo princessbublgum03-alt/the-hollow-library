@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0a0a0c",
-  "theme_color": "#0a0a0c",
+  "background_color": "#100e0d",
+  "theme_color": "#100e0d",
   "lang": "ru",
   "categories": ["books", "education", "utilities"],
   "icons": [
