@@ -3,7 +3,7 @@
 # THE HOLLOW LIBRARY
 
 <p align="center">
-  <img src="public/images/cover.svg" alt="The Hollow Library — dark burgundy and brass bookplate" width="100%">
+  <img src="public/images/cover.webp" alt="The Hollow Library — dark burgundy and brass bookplate" width="100%">
 </p>
 
 *A quiet place for deep reading.*
