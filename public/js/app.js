@@ -100,15 +100,18 @@ function downloadBlob(blob, filename) {
 
 /* ---------- Настройки, Шрифты и Темы ---------- */
 const FONTS = {
-  lexend: { name: 'Lexend', family: "'Lexend','Nunito',system-ui,sans-serif", tag: 'фокус' },
-  atkinson: { name: 'Atkinson', family: "'Atkinson Hyperlegible Next','IBM Plex Sans',system-ui,sans-serif", tag: 'СДВГ' },
+  lexend: { name: 'Lexend', family: "'Lexend',system-ui,sans-serif", tag: 'концентрация' },
+  atkinson: { name: 'Atkinson Hyperlegible', family: "'Atkinson Hyperlegible Next','Atkinson Hyperlegible',Arial,sans-serif", tag: 'читаемость' },
+  opendyslexic: { name: 'OpenDyslexic', family: "'OpenDyslexic',Arial,sans-serif", tag: 'дислексия' },
+  comic: { name: 'Comic Neue', family: "'Comic Neue','Comic Sans MS',sans-serif", tag: 'мягкий гротеск' },
+  nunito: { name: 'Nunito Sans', family: "'Nunito Sans',Arial,sans-serif", tag: 'мягкий гротеск' },
   literata: { name: 'Literata', family: "'Literata',Georgia,serif", tag: 'книжный' },
-  jetbrains: { name: 'JetBrains', family: "'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace", tag: 'моно' },
+  lora: { name: 'Lora', family: "'Lora',Baskerville,Georgia,serif", tag: 'мягкая антиква' },
+  crimson: { name: 'EB Garamond', family: "'EB Garamond',Garamond,'Times New Roman',serif", tag: 'классика' },
   georgia: { name: 'PT Serif', family: "'PT Serif',Georgia,'Times New Roman',serif", tag: 'классика' },
   palatino: { name: 'Spectral', family: "'Spectral','Palatino Linotype',Georgia,serif", tag: 'антиква' },
-  lora: { name: 'Lora', family: "'Lora',Baskerville,Georgia,serif", tag: 'мягкий' },
-  crimson: { name: 'Garamond', family: "'EB Garamond',Garamond,'Times New Roman',serif", tag: 'строгий' },
-  sans: { name: 'Inter', family: "'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif", tag: 'гротеск' }
+  sans: { name: 'Inter', family: "'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif", tag: 'гротеск' },
+  jetbrains: { name: 'JetBrains Mono', family: "'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace", tag: 'моно' }
 };
 
 const SETTINGS_LS_KEY = 'grimoire_settings_v1';
@@ -1269,14 +1272,14 @@ let themeSeq = 0;
 
 function injectEpubStyles(doc) {
   if (!doc || !doc.head) return;
-  const fontLinks = document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis.com/css2"]');
-  if (fontLinks.length && !doc.getElementById('grimoire-epub-fonts')) {
+  const fontLinks = document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis.com/css2"], link[rel="stylesheet"][href*="@fontsource/opendyslexic"]');
+  if (fontLinks.length) {
     fontLinks.forEach((source, index) => {
       const link = doc.createElement('link');
-      if (index === 0) link.id = 'grimoire-epub-fonts';
+      link.dataset.hollowFont = '1';
       link.rel = 'stylesheet';
       link.href = source.href;
-      doc.head.appendChild(link);
+      if (!doc.head.querySelector(`link[data-hollow-font][href="${source.href}"]`)) doc.head.appendChild(link);
     });
   }
   const cs = getComputedStyle(document.documentElement);
@@ -2424,7 +2427,7 @@ function buildTypographyFields(prefix = '') {
     const sw = THEME_SWATCHES[t] || THEME_SWATCHES.abyss;
     return `<button type="button" data-val="${t}" class="theme-chip ${settings.theme === t ? 'on' : ''}"><span class="theme-dot" style="background:${sw.bg};box-shadow:inset 0 0 0 4px ${sw.bg},inset 0 0 0 8px ${sw.fg}"></span><span>${THEME_NAMES[t]}</span></button>`;
   }).join('')}</div></div>
-  <div class="field"><label>Гарнитура (вкл. шрифты для концентрации)</label><div class="font-grid" data-font-grid>${Object.entries(FONTS).map(([k, f]) => `<button type="button" class="font-btn ${settings.fontFamily === k ? 'on' : ''}" data-val="${k}"><span style="font-family:${f.family}">Аа</span><small>${f.name}</small><span class="font-tag">${f.tag}</span></button>`).join('')}</div></div>
+  <div class="field"><label>Шрифт текста (настройка индивидуальной читабельности)</label><div class="font-grid" data-font-grid>${Object.entries(FONTS).map(([k, f]) => `<button type="button" class="font-btn ${settings.fontFamily === k ? 'on' : ''}" data-val="${k}"><span style="font-family:${f.family}">Аа</span><small>${f.name}</small><span class="font-tag">${f.tag}</span></button>`).join('')}</div></div>
   <div class="field"><label for="${prefix}fs">Размер шрифта: <span id="${prefix}fs-val">${settings.fontSize}</span>px</label><input type="range" id="${prefix}fs" min="14" max="32" value="${settings.fontSize}"></div>
   <div class="field"><label for="${prefix}lh">Межстрочный интервал: <span id="${prefix}lh-val">${settings.lineHeight.toFixed(2)}</span></label><input type="range" id="${prefix}lh" min="1.25" max="2.3" step="0.05" value="${settings.lineHeight}"></div>
   <div class="field"><label for="${prefix}ls">Межбуквенный интервал (трекинг): <span id="${prefix}ls-val">${Number(settings.letterSpacing || 0).toFixed(1)}</span>px</label><input type="range" id="${prefix}ls" min="0" max="3" step="0.2" value="${Number(settings.letterSpacing || 0)}"></div>
