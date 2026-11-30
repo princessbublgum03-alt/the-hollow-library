@@ -25,6 +25,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-package-lock
+
+      - name: Check JavaScript syntax
+        run: npm run lint
+
+      - name: Run core tests
+        run: npm test
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
