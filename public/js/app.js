@@ -256,7 +256,7 @@ function applySettings() {
   const family = getFontFamily(settings.fontFamily);
   r.style.setProperty('--reader-font', family);
   const inner = $('#reader-inner');
-  if (inner) inner.style.fontFamily = family;
+  if (inner) inner.style.setProperty('font-family', family, 'important');
   r.style.setProperty('--night-opacity', String(settings.nightFilter / 100));
   const isLight = LIGHT_THEMES.has(settings.theme);
   if (isLight) lastLightTheme = settings.theme;
