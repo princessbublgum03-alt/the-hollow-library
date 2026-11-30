@@ -211,7 +211,7 @@ test('public/ static assets use relative paths for GitHub Pages subfolder deploy
   assert.ok(parsersSrc.includes("'./vendor/pdf.worker.min.js'"));
 
   const swSrc = fs.readFileSync(path.join(pubDir, 'sw.js'), 'utf8');
-  assert.ok(swSrc.includes('grimoire-shell-v5'));
+  assert.ok(swSrc.includes("const CACHE_NAME = 'hollow-library-shell-v6'"));
   assert.equal(/['"]\/(css|js|vendor|icons|index\.html|manifest\.json)['"]/.test(swSrc), false);
 });
 
