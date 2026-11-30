@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "grimoire-reader",
+      "name": "the-hollow-library",
       "dependencies": {
         "epubjs": "0.3.93",
         "express": "^4.21.2",
