@@ -1,4 +1,4 @@
-name: Deploy GRIMOIRE to GitHub Pages
+name: Deploy The Hollow Library to GitHub Pages
 
 on:
   push:
