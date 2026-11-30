@@ -151,19 +151,21 @@ export async function loadBookContent(bookId) {
 }
 
 export async function purgeBookData(bookId) {
+  // Propagate storage failures so callers never report a successful deletion
+  // while book data or related records remain in IndexedDB.
   await Promise.all([
-    DB.del('books', bookId).catch(() => {}),
-    DB.del('files', bookId).catch(() => {}),
-    DB.del('files', 'content_' + bookId).catch(() => {}),
-    DB.del('chapters', bookId).catch(() => {}),
-    DB.del('progress', bookId).catch(() => {})
+    DB.del('books', bookId),
+    DB.del('files', bookId),
+    DB.del('files', 'content_' + bookId),
+    DB.del('chapters', bookId),
+    DB.del('progress', bookId)
   ]);
 
   const [assetKeys, gloss, notes, bookmarks] = await Promise.all([
-    DB.getAllKeys('assets').catch(() => []),
-    DB.getAll('glossary').catch(() => []),
-    DB.getAll('notes').catch(() => []),
-    DB.getAll('bookmarks').catch(() => [])
+    DB.getAllKeys('assets'),
+    DB.getAll('glossary'),
+    DB.getAll('notes'),
+    DB.getAll('bookmarks')
   ]);
 
   const prefix = `asset_${bookId}_`;
@@ -173,10 +175,10 @@ export async function purgeBookData(bookId) {
   const bmIds = (bookmarks || []).filter((b) => b.bookId === bookId).map((b) => b.id);
 
   await Promise.all([
-    DB.deleteByKeys('assets', matchingAssets).catch(() => {}),
-    DB.deleteByKeys('glossary', glossIds).catch(() => {}),
-    DB.deleteByKeys('notes', noteIds).catch(() => {}),
-    DB.deleteByKeys('bookmarks', bmIds).catch(() => {})
+    DB.deleteByKeys('assets', matchingAssets),
+    DB.deleteByKeys('glossary', glossIds),
+    DB.deleteByKeys('notes', noteIds),
+    DB.deleteByKeys('bookmarks', bmIds)
   ]);
 }
 
