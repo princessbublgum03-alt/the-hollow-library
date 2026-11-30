@@ -1401,7 +1401,15 @@ function renderChapter(idx, ratio) {
 
   const ch = chapters[idx];
   const inner = $('#reader-inner');
-  inner.innerHTML = '<div class="chapter-head"><h2>' + escHTML(ch.title || '') + '</h2><div class="rule"></div></div>' + (ch.html || '');
+  const endnotes = idx === chapters.length - 1 && state.notes && Object.keys(state.notes).length
+    ? '<section class="book-endnotes" aria-label="Примечания и источники"><div class="chapter-head"><h2>Примечания и источники</h2><div class="rule"></div></div>' +
+      Object.entries(state.notes).sort(([a], [b]) => {
+        const an = Number(a), bn = Number(b);
+        return Number.isFinite(an) && Number.isFinite(bn) ? an - bn : a.localeCompare(b, 'ru');
+      }).map(([id, html]) => '<article class="book-endnote" id="book-note-' + escHTML(id) + '"><span class="book-endnote-number">[' + escHTML(id) + ']</span><div>' + sanitizeHtml(html) + '</div></article>').join('') +
+      '</section>'
+    : '';
+  inner.innerHTML = '<div class="chapter-head"><h2>' + escHTML(ch.title || '') + '</h2><div class="rule"></div></div>' + (ch.html || '') + endnotes;
   applyChapterEnhancements();
   cachedParagraphs = [...inner.querySelectorAll('p, li, blockquote')];
   state.chapterWords = countWords(htmlToText(ch.html));
@@ -2938,7 +2946,15 @@ function bindEvents() {
     const noteEl = e.target.closest('.note-ref');
     if (noteEl) {
       e.stopPropagation();
-      return showFootnote(noteEl.dataset.note);
+      const target = $('#book-note-' + CSS.escape(noteEl.dataset.note || ''));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('note-target-active');
+        setTimeout(() => target.classList.remove('note-target-active'), 1400);
+      } else {
+        showFootnote(noteEl.dataset.note);
+      }
+      return;
     }
     if (window.getSelection().toString().trim()) return;
     if (settings.tapZones) {
