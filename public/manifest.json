@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "GRIMOIRE — Offline Book Reader",
-  "short_name": "GRIMOIRE",
+  "name": "The Hollow Library — Offline Book Reader",
+  "short_name": "The Hollow Library",
   "description": "Автономная читалка книг с локальной библиотекой, заметками, словарём, озвучкой и скорочтением.",
   "start_url": "./",
   "scope": "./",
