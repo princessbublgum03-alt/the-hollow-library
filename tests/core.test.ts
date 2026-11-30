@@ -207,6 +207,12 @@ test('public/ static assets use relative paths for GitHub Pages subfolder deploy
   const html = fs.readFileSync(path.join(pubDir, 'index.html'), 'utf8');
   assert.equal(html.split('fonts.googleapis.com/css2').length - 1, 1, 'Google Fonts should be loaded through one combined stylesheet request');
   assert.ok(html.includes('family=Atkinson+Hyperlegible+Next'));
+  assert.ok(html.includes('family=Comic+Neue'), 'Comic Neue should be available');
+  assert.ok(html.includes('family=Nunito+Sans'), 'Nunito Sans should be available');
+  assert.ok(html.includes('@fontsource/opendyslexic'), 'OpenDyslexic should be loaded');
+  const appSource = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+  assert.ok(appSource.includes('link[data-hollow-font]'), 'EPUB iframe should receive external font stylesheets');
+  assert.ok(appSource.includes('opendyslexic'), 'OpenDyslexic should be part of the font catalog');
   assert.ok(html.includes('family=Literata'));
   assert.ok(html.includes('family=JetBrains+Mono'));
 
@@ -246,7 +252,7 @@ test('public/ static assets use relative paths for GitHub Pages subfolder deploy
   assert.equal(appSrc.includes('state.sessionWords += 120'), false, 'EPUB relocation must not count a fixed number of words');
 
   const swSrc = fs.readFileSync(path.join(pubDir, 'sw.js'), 'utf8');
-  assert.ok(swSrc.includes("const CACHE_NAME = 'hollow-library-shell-v7'"));
+  assert.ok(swSrc.includes("const CACHE_NAME = 'hollow-library-shell-v8'"));
   assert.ok(swSrc.includes("url.hostname === 'fonts.googleapis.com'"));
   assert.ok(swSrc.includes("url.hostname === 'fonts.gstatic.com'"));
   assert.equal(/['"]\/(css|js|vendor|icons|index\.html|manifest\.json)['"]/.test(swSrc), false);
