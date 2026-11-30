@@ -7,7 +7,8 @@ import {
   chunkOversizedChapters,
   LRUCache,
   countWords,
-  htmlToText
+  htmlToText,
+  debounce
 } from '../public/js/text-utils.js';
 
 import {
@@ -37,6 +38,20 @@ import {
   generateBrownNoiseSamples,
   DEMO_ARTICLE
 } from '../public/js/focus-tools.js';
+
+test('debounce flush runs the latest call immediately and cancel discards pending work', async () => {
+  const calls = [];
+  const save = debounce((value) => { calls.push(value); }, 1000);
+  save('old');
+  save('latest');
+  await save.flush();
+  assert.deepEqual(calls, ['latest']);
+
+  save('discarded');
+  save.cancel();
+  await save.flush();
+  assert.deepEqual(calls, ['latest']);
+});
 
 test('decodeBuffer handles UTF-8 BOM, UTF-16LE, and Windows-1251', () => {
   const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF, 0xD0, 0x9F, 0xD1, 0x80, 0xD0, 0xB8, 0xD0, 0xB2, 0xD0, 0xB5, 0xD1, 0x82]);
