@@ -2,6 +2,10 @@
 
 # THE HOLLOW LIBRARY
 
+<p align="center">
+  <img src="public/images/cover.svg" alt="The Hollow Library — dark burgundy and brass bookplate" width="100%">
+</p>
+
 *A quiet place for deep reading.*
 
 An offline-first, private book library for your browser.
