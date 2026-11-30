@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { DB, purgeBookData } from '../public/js/db.js';
+
 import {
   decodeBuffer,
   sanitizeHtml,
@@ -51,6 +53,16 @@ test('debounce flush runs the latest call immediately and cancel discards pendin
   save.cancel();
   await save.flush();
   assert.deepEqual(calls, ['latest']);
+});
+
+test('purgeBookData propagates IndexedDB deletion failures', async () => {
+  const originalDel = DB.del;
+  try {
+    DB.del = async () => { throw new Error('simulated IndexedDB failure'); };
+    await assert.rejects(() => purgeBookData('book-1'), /simulated IndexedDB failure/);
+  } finally {
+    DB.del = originalDel;
+  }
 });
 
 test('decodeBuffer handles UTF-8 BOM, UTF-16LE, and Windows-1251', () => {
