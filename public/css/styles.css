@@ -304,6 +304,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 #reader-body{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(54px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transition:top .22s ease,bottom .22s ease}
 #reader.bars-hidden #reader-body{top:calc(4px + env(safe-area-inset-top));bottom:env(safe-area-inset-bottom)}
 #epub-host{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(54px + env(safe-area-inset-bottom));transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .2s;will-change:transform}
+.reader-inner,.reader-inner *{font-family:var(--reader-font)!important}
 .reader-inner{max-width:min(94vw,calc(var(--maxw) * 1ch));margin:0 auto;padding:24px 20px 128px;font-family:var(--reader-font);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);color:var(--text);overflow-wrap:break-word;text-rendering:optimizeLegibility;transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .2s;will-change:transform}
 .reader-inner p,.reader-inner div,.reader-inner span,.reader-inner li,.reader-inner blockquote,.reader-inner font,.reader-inner td,.reader-inner th,.reader-inner a,.reader-inner em,.reader-inner strong,.reader-inner b,.reader-inner i{font-family:var(--reader-font)}
 .swiping{transition:none!important}
