@@ -2951,6 +2951,16 @@ function bindEvents() {
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         target.classList.add('note-target-active');
         setTimeout(() => target.classList.remove('note-target-active'), 1400);
+      } else if (state.notes && state.notes[noteEl.dataset.note] && state.chapters && state.chapters.length) {
+        renderChapter(state.chapters.length - 1, 1);
+        requestAnimationFrame(() => {
+          const endnote = $('#book-note-' + CSS.escape(noteEl.dataset.note || ''));
+          if (endnote) {
+            endnote.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            endnote.classList.add('note-target-active');
+            setTimeout(() => endnote.classList.remove('note-target-active'), 1400);
+          }
+        });
       } else {
         showFootnote(noteEl.dataset.note);
       }
