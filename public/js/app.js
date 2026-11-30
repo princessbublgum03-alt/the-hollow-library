@@ -871,7 +871,8 @@ async function showStatsSheet() {
   const mins = totalMins % 60;
   const timeStr = hrs > 0 ? `${hrs} ч ${mins} м` : `${mins} мин`;
   const wordsStr = (stats.words || 0).toLocaleString('ru-RU');
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const localDate = new Date();
+  const todayKey = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, '0')}-${String(localDate.getDate()).padStart(2, '0')}`;
   const todayMinutes = stats.dailyDate === todayKey ? (stats.dailyMinutes || 0) : 0;
   const dailyGoal = Math.max(5, Number(settings.dailyGoalMinutes) || 30);
   const dailyPct = Math.min(100, Math.round(todayMinutes / dailyGoal * 100));
@@ -990,7 +991,8 @@ async function flushReadingSession() {
       const stats = (await DB.get('kv', 'stats')) || { minutes: 0, words: 0 };
       stats.minutes = (stats.minutes || 0) + wholeMinutes;
       stats.words = (stats.words || 0) + wordsDelta;
-      const today = new Date().toISOString().slice(0, 10);
+      const nowDate = new Date();
+      const today = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
       if (stats.dailyDate !== today) { stats.dailyDate = today; stats.dailyMinutes = 0; }
       stats.dailyMinutes = (stats.dailyMinutes || 0) + wholeMinutes;
       await DB.put('kv', stats, 'stats');
