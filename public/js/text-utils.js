@@ -21,11 +21,43 @@ export const escHTML = (s) =>
 export const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const debounce = (fn, ms) => {
-  let t;
-  return (...a) => {
-    clearTimeout(t);
-    t = setTimeout(() => fn(...a), ms);
+  let timer = null;
+  let lastArgs = null;
+  let lastThis = null;
+
+  const debounced = function (...args) {
+    lastArgs = args;
+    lastThis = this;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      const callArgs = lastArgs;
+      const callThis = lastThis;
+      lastArgs = null;
+      lastThis = null;
+      fn.apply(callThis, callArgs);
+    }, ms);
   };
+
+  debounced.flush = () => {
+    if (!timer) return Promise.resolve();
+    clearTimeout(timer);
+    timer = null;
+    const callArgs = lastArgs;
+    const callThis = lastThis;
+    lastArgs = null;
+    lastThis = null;
+    return fn.apply(callThis, callArgs || []);
+  };
+
+  debounced.cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+    lastArgs = null;
+    lastThis = null;
+  };
+
+  return debounced;
 };
 
 export const WIN1251_MAP = [
