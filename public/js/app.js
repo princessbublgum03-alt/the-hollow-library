@@ -1234,7 +1234,7 @@ async function openEpub(book, prog) {
         if (found) label = found.label;
       }
       setReaderMeta(book.title, label);
-      state.sessionWords += 120;
+      // EPUB relocation reports navigation, not actual reading. Do not invent a word count.
       saveEpubProgress(loc);
     });
 
