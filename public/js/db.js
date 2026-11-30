@@ -188,8 +188,18 @@ export async function importBackupData(data) {
     await DB.put('kv', {
       minutes: Math.max(curStats.minutes || 0, Number(data.stats.minutes) || 0),
       words: Math.max(curStats.words || 0, Number(data.stats.words) || 0),
-      dailyDate: typeof data.stats.dailyDate === 'string' ? data.stats.dailyDate : (curStats.dailyDate || null),
-      dailyMinutes: Math.max(Number(curStats.dailyMinutes) || 0, Number(data.stats.dailyMinutes) || 0)
+      dailyDate: (() => {
+        const currentDate = typeof curStats.dailyDate === 'string' ? curStats.dailyDate : '';
+        const backupDate = typeof data.stats.dailyDate === 'string' ? data.stats.dailyDate : '';
+        return backupDate > currentDate ? backupDate : (currentDate || backupDate || null);
+      })(),
+      dailyMinutes: (() => {
+        const currentDate = typeof curStats.dailyDate === 'string' ? curStats.dailyDate : '';
+        const backupDate = typeof data.stats.dailyDate === 'string' ? data.stats.dailyDate : '';
+        if (backupDate > currentDate) return Math.max(0, Number(data.stats.dailyMinutes) || 0);
+        if (currentDate > backupDate) return Math.max(0, Number(curStats.dailyMinutes) || 0);
+        return Math.max(Number(curStats.dailyMinutes) || 0, Number(data.stats.dailyMinutes) || 0);
+      })()
     }, 'stats');
   }
 
