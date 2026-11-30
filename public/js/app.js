@@ -1054,6 +1054,9 @@ async function openBook(id) {
   hideTermPill();
   book.lastReadAt = Date.now();
   await DB.put('books', book).catch(() => {});
+  if (typeof saveCustomProgress !== 'undefined' && saveCustomProgress.flush) {
+    await saveCustomProgress.flush().catch(() => {});
+  }
   state.current = book;
   state.chapterIndex = 0;
   state.sessionMs = 0;
@@ -1499,6 +1502,9 @@ function pageUp() {
 }
 
 async function closeReader() {
+  if (typeof saveCustomProgress !== 'undefined' && saveCustomProgress.flush) {
+    await saveCustomProgress.flush().catch(() => {});
+  }
   endReadingRitual(false);
   stopAllActions();
   stopStatsTracking();
