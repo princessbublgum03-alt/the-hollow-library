@@ -187,7 +187,9 @@ export async function importBackupData(data) {
     const curStats = (await DB.get('kv', 'stats').catch(() => null)) || { minutes: 0, words: 0 };
     await DB.put('kv', {
       minutes: Math.max(curStats.minutes || 0, Number(data.stats.minutes) || 0),
-      words: Math.max(curStats.words || 0, Number(data.stats.words) || 0)
+      words: Math.max(curStats.words || 0, Number(data.stats.words) || 0),
+      dailyDate: typeof data.stats.dailyDate === 'string' ? data.stats.dailyDate : (curStats.dailyDate || null),
+      dailyMinutes: Math.max(Number(curStats.dailyMinutes) || 0, Number(data.stats.dailyMinutes) || 0)
     }, 'stats');
   }
 
