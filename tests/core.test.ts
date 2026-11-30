@@ -225,6 +225,9 @@ test('public/ static assets use relative paths for GitHub Pages subfolder deploy
   assert.ok(parsersSrc.includes("'./vendor/pdf.min.js'"));
   assert.ok(parsersSrc.includes("'./vendor/pdf.worker.min.js'"));
 
+  const appSrc = fs.readFileSync(path.join(pubDir, 'js', 'app.js'), 'utf8');
+  assert.equal(appSrc.includes('state.sessionWords += 120'), false, 'EPUB relocation must not count a fixed number of words');
+
   const swSrc = fs.readFileSync(path.join(pubDir, 'sw.js'), 'utf8');
   assert.ok(swSrc.includes("const CACHE_NAME = 'hollow-library-shell-v6'"));
   assert.equal(/['"]\/(css|js|vendor|icons|index\.html|manifest\.json)['"]/.test(swSrc), false);
