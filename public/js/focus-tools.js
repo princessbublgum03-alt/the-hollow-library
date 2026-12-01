@@ -202,50 +202,54 @@ export function applyReadingEnhancements(container, {
 }
 
 /**
- * Re-measures visual lines of `.rf-w` spans inside `container` and updates BeeLine colors
- * using batched reads followed by batched writes to avoid layout thrashing.
+ * Groups measured words by their actual rendered line. A small tolerance absorbs
+ * sub-pixel differences between inline elements while keeping adjacent lines apart.
+ */
+export function groupBeeLineWords(items, tolerance = 3) {
+  const lines = [];
+  let currentLine = [];
+  let currentTop = null;
+  for (const item of items || []) {
+    if (currentTop === null || Math.abs(item.top - currentTop) <= tolerance) {
+      currentLine.push(item);
+      if (currentTop === null) currentTop = item.top;
+    } else {
+      lines.push(currentLine);
+      currentLine = [item];
+      currentTop = item.top;
+    }
+  }
+  if (currentLine.length) lines.push(currentLine);
+  return lines;
+}
+
+/**
+ * Re-measures rendered .rf-w positions and applies BeeLine colors. Bounding
+ * client rects work for inline spans; offsetTop/offsetLeft can report the same
+ * offset-parent coordinates for words on different visual lines.
  */
 export function refreshBeeLineColors(container, theme = 'abyss') {
   if (!container || typeof document === 'undefined') return;
   const palette = getBeeLinePalette(theme);
-  const blocks = container.querySelectorAll('p, li, blockquote, .fb-v');
-  const measurements = [];
+  const words = container.querySelectorAll('.rf-w');
+  const blocks = new Map();
 
-  // Phase 1: Batched DOM reads
-  for (let b = 0; b < blocks.length; b++) {
-    const words = blocks[b].querySelectorAll('.rf-w');
-    if (!words.length) continue;
-    const items = [];
-    for (let i = 0; i < words.length; i++) {
-      const el = words[i];
-      items.push({ el, top: el.offsetTop, left: el.offsetLeft });
-    }
-    measurements.push(items);
+  // Phase 1: collect each word once and read its rendered position.
+  for (let i = 0; i < words.length; i++) {
+    const el = words[i];
+    const block = el.closest('p, li, blockquote, .fb-v');
+    if (!block) continue;
+    const rect = el.getClientRects && el.getClientRects()[0];
+    if (!rect) continue;
+    if (!blocks.has(block)) blocks.set(block, []);
+    blocks.get(block).push({ el, top: rect.top, left: rect.left });
   }
 
-  // Phase 2: Group into visual lines & batch style writes
+  // Phase 2: group by visual line and apply colors without changing font weight.
   let globalLineIndex = 0;
-  for (let b = 0; b < measurements.length; b++) {
-    const items = measurements[b];
-    const lines = [];
-    let currentLine = [];
-    let currentTop = null;
-
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      if (currentTop === null || Math.abs(it.top - currentTop) <= 6) {
-        currentLine.push(it);
-        if (currentTop === null) currentTop = it.top;
-      } else {
-        lines.push(currentLine);
-        currentLine = [it];
-        currentTop = it.top;
-      }
-    }
-    if (currentLine.length) lines.push(currentLine);
-
-    for (let l = 0; l < lines.length; l++) {
-      const lineWords = lines[l];
+  for (const items of blocks.values()) {
+    const lines = groupBeeLineWords(items);
+    for (const lineWords of lines) {
       const count = lineWords.length;
       for (let w = 0; w < count; w++) {
         const ratio = count <= 1 ? 0.5 : w / (count - 1);
@@ -255,7 +259,6 @@ export function refreshBeeLineColors(container, theme = 'abyss') {
     }
   }
 }
-
 /* ---------- Web Audio Procedural Ambient Noise (Zero External Files) ---------- */
 
 export function generateWhiteNoiseSamples(length, rng = Math.random) {
