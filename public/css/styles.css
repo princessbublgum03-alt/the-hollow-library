@@ -322,7 +322,8 @@ html[data-bionic="1"] .reader-inner p,
 html[data-bionic="1"] .reader-inner li,
 html[data-bionic="1"] .reader-inner blockquote{color:color-mix(in srgb,var(--text) 76%,var(--bg))}
 html[data-bionic="1"] .reader-inner .bionic-fix{color:var(--text);font-weight:700}
-html[data-beeline="1"] .reader-inner .bionic-fix{color:inherit}
+html[data-beeline="1"] .reader-inner .bionic-fix,
+html[data-beeline="1"] .reader-inner .rf-w .bionic-fix{color:inherit}
 
 /* Reading Ruler */
 #reading-ruler{position:fixed;inset:0;z-index:18;pointer-events:none;display:flex;flex-direction:column}
