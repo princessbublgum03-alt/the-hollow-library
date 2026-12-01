@@ -1220,7 +1220,10 @@ async function openEpub(book, prog) {
     });
 
     applyEpubTheme();
-    rendition.on('rendered', applyEpubTheme);
+    rendition.on('rendered', () => {
+      applyEpubTheme();
+      applyEpubReadingEnhancements();
+    });
 
     try {
       const nav = await eb.loaded.navigation;
@@ -1262,6 +1265,7 @@ async function openEpub(book, prog) {
     });
 
     await rendition.display(prog && prog.cfi ? prog.cfi : undefined).catch(() => rendition.display());
+    applyEpubReadingEnhancements();
     if (prog && prog.percent) setPercent(prog.percent);
   } catch (e) {
     toast('Не удалось открыть EPUB');
@@ -1300,6 +1304,8 @@ function injectEpubStyles(doc) {
     code, pre { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace !important; }
     a { color: ${accent} !important; }
     img { max-width: 100% !important; height: auto !important; }
+    .bionic-fix { font-weight: 700 !important; color: ${text} !important; }
+    .rf-w .bionic-fix { color: inherit !important; }
     ::selection { background: ${sel} !important; }
   `;
   let styleEl = doc.getElementById('grimoire-epub-override');
@@ -1378,9 +1384,29 @@ function openCustom(book, prog) {
   renderChapter(Math.max(0, Math.min((prog && prog.chapter) || 0, state.chapters.length - 1)), (prog && prog.ratio) || 0);
 }
 
+function applyEpubReadingEnhancements() {
+  const rendition = state.rendition;
+  if (!rendition || !rendition.getContents) return;
+  const contents = rendition.getContents();
+  (Array.isArray(contents) ? contents : [contents]).forEach((content) => {
+    const body = content && content.document && content.document.body;
+    if (!body) return;
+    applyReadingEnhancements(body, {
+      bionic: !!settings.bionicReading,
+      bionicStrength: settings.bionicStrength || 'medium',
+      beeline: !!settings.beelineMode,
+      theme: settings.theme
+    });
+  });
+}
+
 function applyChapterEnhancements() {
+  if (state.rendition) {
+    applyEpubReadingEnhancements();
+    return;
+  }
   const inner = $('#reader-inner');
-  if (!inner || !state.chapters || state.rendition) return;
+  if (!inner || !state.chapters) return;
   applyReadingEnhancements(inner, {
     bionic: !!settings.bionicReading,
     bionicStrength: settings.bionicStrength || 'medium',
@@ -2245,7 +2271,8 @@ function showFocusPanel() {
     <div class="ritual-launch-card"><div><div class="focus-name">Тихий ритуал</div><div class="focus-desc">Спрячь панели и посвяти книге 15–60 минут</div></div><button type="button" class="btn-ghost btn-solid" id="btn-start-ritual">Начать</button></div>
     <div class="field daily-goal-field"><label>Ежедневная цель чтения</label><div class="seg" data-daily-goal>${[15,30,45,60].map((n) => '<button type="button" data-goal="' + n + '" class="' + (dailyGoal === n ? 'on' : '') + '">' + n + ' мин</button>').join('')}</div></div>
     <div class="focus-presets">
-      <button type="button" class="btn-ghost btn-solid" id="btn-preset-adhd">СДВГ-фокус</button>
+      <button type="button" class="btn-ghost btn-solid" id="btn-preset-smart">Умное чтение</button>
+      <button type="button" class="btn-ghost" id="btn-preset-adhd">СДВГ-фокус</button>
       <button type="button" class="btn-ghost" id="btn-preset-clear">Сбросить режимы</button>
     </div>
 
@@ -2340,6 +2367,21 @@ function showFocusPanel() {
       b.classList.toggle('on', b.dataset.val === curNoise);
     });
   };
+
+  B.querySelector('#btn-preset-smart').addEventListener('click', () => {
+    settings.bionicReading = true;
+    settings.bionicStrength = 'medium';
+    settings.beelineMode = true;
+    settings.lineHeight = 1.75;
+    settings.justify = false;
+    applySettings();
+    saveSettings();
+    applyChapterEnhancements();
+    if (state.rendition) applyEpubTheme();
+    updateFocusToolbarBadges();
+    syncButtons();
+    toast('Умное чтение включено: Бионика + BeeLine');
+  });
 
   B.querySelector('#btn-preset-adhd').addEventListener('click', () => {
     settings.bionicReading = true;
