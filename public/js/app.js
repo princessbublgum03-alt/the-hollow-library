@@ -1119,7 +1119,7 @@ async function openBook(id) {
   }
 }
 
-async async function saveEpubProgress(loc) {
+async function saveEpubProgress(loc) {
   if (!state.current || !loc || !loc.start) return;
   const bookId = state.current.id;
   const start = loc.start;
@@ -1135,7 +1135,7 @@ async async function saveEpubProgress(loc) {
   }).catch(() => {});
 }
 
-function openEpub(book, prog) {
+async function openEpub(book, prog) {
   const host = $('#epub-host');
   host.innerHTML = '';
   const buf = await DB.get('files', book.id).catch(() => null);
