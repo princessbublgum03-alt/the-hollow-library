@@ -417,6 +417,15 @@ test('styles.css and index.html cover responsive tiers from smartwatch to ultraw
 });
 
 
+test('smart reading preset combines Bionic and BeeLine and applies to EPUB content', () => {
+  const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /id="btn-preset-smart">Умное чтение/);
+  assert.match(app, /settings\.bionicReading = true;[\s\S]*?settings\.beelineMode = true;/);
+  assert.match(app, /function applyEpubReadingEnhancements\(\)/);
+  assert.match(app, /rendition\.on\('rendered', \(\) => \{[\s\S]*?applyEpubReadingEnhancements\(\)/);
+  assert.match(app, /\.rf-w \.bionic-fix \{ color: inherit !important; \}/);
+});
+
 test('EPUB relocation persists a resumable CFI and normalized reading percentage', async () => {
   const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
   assert.match(app, /const saveEpubProgress = debounce\(async \(loc\) =>/);
