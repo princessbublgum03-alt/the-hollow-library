@@ -1252,7 +1252,8 @@ async function openEpub(book, prog) {
       saveEpubProgress(loc);
     });
 
-    rendition.on('selected', (_cfiRange, contents) => {
+    rendition.on('selected', (cfiRange, contents) => {
+      state.selectionCfiRange = typeof cfiRange === 'string' ? cfiRange : null;
       try {
         const t = contents.window.getSelection().toString().trim();
         if (t && t.length >= 2 && t.length <= 250) showTermPill(t);
@@ -1760,8 +1761,9 @@ async function showNoteSheet(text) {
       await DB.put('notes', {
         bookId: state.current.id,
         chapter: state.chapters ? (state.chapters[state.chapterIndex].title || '') : ($('#rt-chapter').textContent || 'EPUB'),
-        chapterIndex: state.chapterIndex,
+        chapterIndex: state.rendition ? null : state.chapterIndex,
         ratio: state.rendition ? 0 : customRatio(),
+        cfi: state.rendition && typeof state.selectionCfiRange === 'string' ? state.selectionCfiRange : null,
         text,
         comment,
         timestamp: Date.now()
@@ -2632,7 +2634,7 @@ async function showTOC(initialTab = 'toc') {
         return;
       }
       box.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn-ghost" id="btn-export-md">Экспорт в Markdown</button></div>` +
-        notes.map((n) => `<div class="def-item" style="position:relative;cursor:pointer" data-ch="${n.chapterIndex ?? ''}" data-ratio="${n.ratio ?? 0}">
+        notes.map((n) => `<div class="def-item" style="position:relative;cursor:pointer" data-ch="${n.chapterIndex ?? ''}" data-ratio="${n.ratio ?? 0}" data-cfi="${escHTML(n.cfi || '')}">
           <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;padding-right:28px">${escHTML(n.chapter || '')}</div>
           <div style="font-style:italic;margin-bottom:${n.comment ? '6px' : '0'}">«${escHTML(n.text)}»</div>
           ${n.comment ? `<div style="color:var(--accent);font-size:13.5px">— ${escHTML(n.comment)}</div>` : ''}
@@ -2696,10 +2698,17 @@ async function showTOC(initialTab = 'toc') {
       return;
     }
     const noteRow = e.target.closest('.def-item[data-ch]');
-    if (noteRow && noteRow.dataset.ch !== '' && !state.rendition) {
-      closeSheet();
-      renderChapter(parseInt(noteRow.dataset.ch, 10), parseFloat(noteRow.dataset.ratio) || 0);
-      return;
+    if (noteRow) {
+      if (state.rendition && noteRow.dataset.cfi) {
+        closeSheet();
+        state.rendition.display(noteRow.dataset.cfi).catch(() => toast('Не удалось открыть место цитаты'));
+        return;
+      }
+      if (!state.rendition && noteRow.dataset.ch !== '') {
+        closeSheet();
+        renderChapter(parseInt(noteRow.dataset.ch, 10), parseFloat(noteRow.dataset.ratio) || 0);
+        return;
+      }
     }
     const tocBtn = e.target.closest('.toc-item');
     if (tocBtn) {
