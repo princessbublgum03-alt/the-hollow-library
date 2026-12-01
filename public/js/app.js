@@ -1119,7 +1119,23 @@ async function openBook(id) {
   }
 }
 
-async function openEpub(book, prog) {
+async async function saveEpubProgress(loc) {
+  if (!state.current || !loc || !loc.start) return;
+  const bookId = state.current.id;
+  const start = loc.start;
+  const percent = Number(start.percentage);
+  const cfi = typeof start.cfi === 'string' ? start.cfi : '';
+  const prev = (await DB.get('progress', bookId).catch(() => null)) || {};
+  await DB.put('progress', {
+    ...prev,
+    id: bookId,
+    cfi: cfi || prev.cfi || '',
+    percent: Number.isFinite(percent) ? Math.max(0, Math.min(1, percent)) : (prev.percent || 0),
+    updatedAt: Date.now()
+  }).catch(() => {});
+}
+
+function openEpub(book, prog) {
   const host = $('#epub-host');
   host.innerHTML = '';
   const buf = await DB.get('files', book.id).catch(() => null);
