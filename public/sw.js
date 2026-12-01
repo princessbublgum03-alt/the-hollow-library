@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hollow-library-shell-v9';
+const CACHE_NAME = 'hollow-library-shell-v10';
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const SCOPE_PATH = new URL('./', self.location.href).pathname;
 
