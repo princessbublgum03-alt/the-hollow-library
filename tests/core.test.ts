@@ -407,8 +407,8 @@ test('styles.css and index.html cover responsive tiers from smartwatch to ultraw
 
 test('EPUB relocation persists a resumable CFI and normalized reading percentage', async () => {
   const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /async function saveEpubProgress\(loc\)/);
-  assert.match(app, /cfi: cfi \|\| prev\.cfi \|\| ''/);
-  assert.match(app, /percent: Number\.isFinite\(percent\) \? Math\.max\(0, Math\.min\(1, percent\)\)/);
+  assert.match(app, /const saveEpubProgress = debounce\(async \(loc\) =>/);
+  assert.match(app, /cfi: typeof start\.cfi === 'string' \? start\.cfi : null/);
+  assert.match(app, /pct = Math\.max\(0, Math\.min\(1, pct\)\)/);
   assert.match(app, /saveEpubProgress\(loc\)/);
 });
