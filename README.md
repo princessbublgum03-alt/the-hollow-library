@@ -58,6 +58,10 @@ Then open the local address printed by the development server.
 
 Books and reading data are stored locally in your browser using IndexedDB. They are not uploaded to an account or library server. Export a JSON backup before clearing browser data or moving to another device.
 
+## Reader architecture and upstream inspirations
+
+The reader adapts portable ideas from [Librera Reader](https://github.com/foobnix/LibreraReader) while retaining its browser-native, offline-first architecture. The integration roadmap is documented in [docs/LIBRERA_READER_INTEGRATION.md](docs/LIBRERA_READER_INTEGRATION.md). LibreraReader is licensed under GPL-3.0-or-later; any future source-code reuse must comply with those terms and preserve required notices.
+
 ## Built with
 
 JavaScript · IndexedDB · Service Workers · epub.js · JSZip · PDF.js
