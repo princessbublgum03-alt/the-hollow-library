@@ -254,7 +254,7 @@ test('public/ static assets use relative paths for GitHub Pages subfolder deploy
   assert.equal(appSrc.includes('state.sessionWords += 120'), false, 'EPUB relocation must not count a fixed number of words');
 
   const swSrc = fs.readFileSync(path.join(pubDir, 'sw.js'), 'utf8');
-  assert.ok(swSrc.includes("const CACHE_NAME = 'hollow-library-shell-v9'"));
+  assert.ok(swSrc.includes("const CACHE_NAME = 'hollow-library-shell-v10'"));
   assert.ok(swSrc.includes("url.hostname === 'fonts.googleapis.com'"));
   assert.ok(swSrc.includes("url.hostname === 'fonts.gstatic.com'"));
   assert.equal(/['"]\/(css|js|vendor|icons|index\.html|manifest\.json)['"]/.test(swSrc), false);
