@@ -1119,22 +1119,6 @@ async function openBook(id) {
   }
 }
 
-async function saveEpubProgress(loc) {
-  if (!state.current || !loc || !loc.start) return;
-  const bookId = state.current.id;
-  const start = loc.start;
-  const percent = Number(start.percentage);
-  const cfi = typeof start.cfi === 'string' ? start.cfi : '';
-  const prev = (await DB.get('progress', bookId).catch(() => null)) || {};
-  await DB.put('progress', {
-    ...prev,
-    id: bookId,
-    cfi: cfi || prev.cfi || '',
-    percent: Number.isFinite(percent) ? Math.max(0, Math.min(1, percent)) : (prev.percent || 0),
-    updatedAt: Date.now()
-  }).catch(() => {});
-}
-
 async function openEpub(book, prog) {
   const host = $('#epub-host');
   host.innerHTML = '';
@@ -1374,12 +1358,18 @@ function applyEpubTheme() {
 }
 
 const saveEpubProgress = debounce(async (loc) => {
-  if (!state.current || !state.rendition || !state.epub) return;
+  if (!state.current || !state.rendition || !state.epub || !loc) return;
   const start = loc.start || {};
-  let pct = start.percentage;
+  let pct = Number(start.percentage);
   const len = (state.epub.spine && state.epub.spine.spineItems && state.epub.spine.spineItems.length) || 1;
-  if (typeof pct !== 'number' || !Number.isFinite(pct)) pct = (start.index || 0) / len;
-  await DB.put('progress', { id: state.current.id, cfi: start.cfi || null, percent: pct || 0, updatedAt: Date.now() }).catch(() => {});
+  if (!Number.isFinite(pct)) pct = (Number(start.index) || 0) / len;
+  pct = Math.max(0, Math.min(1, pct));
+  await DB.put('progress', {
+    id: state.current.id,
+    cfi: typeof start.cfi === 'string' ? start.cfi : null,
+    percent: pct,
+    updatedAt: Date.now()
+  }).catch(() => {});
 }, 500);
 
 function openCustom(book, prog) {
