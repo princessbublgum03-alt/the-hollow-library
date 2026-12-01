@@ -411,4 +411,7 @@ test('EPUB relocation persists a resumable CFI and normalized reading percentage
   assert.match(app, /cfi: typeof start\.cfi === 'string' \? start\.cfi : null/);
   assert.match(app, /pct = Math\.max\(0, Math\.min\(1, pct\)\)/);
   assert.match(app, /saveEpubProgress\(loc\)/);
+  assert.match(app, /state\.selectionCfiRange = typeof cfiRange === 'string' \? cfiRange : null/);
+  assert.match(app, /cfi: state\.rendition && typeof state\.selectionCfiRange === 'string' \? state\.selectionCfiRange : null/);
+  assert.match(app, /state\.rendition\.display\(noteRow\.dataset\.cfi\)/);
 });
