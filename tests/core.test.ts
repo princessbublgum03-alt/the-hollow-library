@@ -36,6 +36,7 @@ import {
   getBeeLinePalette,
   interpolateHexColor,
   computeBeeLineColor,
+  groupBeeLineWords,
   generateWhiteNoiseSamples,
   generatePinkNoiseSamples,
   generateBrownNoiseSamples,
@@ -327,6 +328,17 @@ test('BeeLine color gradient maintains line-to-line continuity across alternatin
   // Midpoint of any line equals palette mid color
   assert.equal(computeBeeLineColor(0, 0.5, pal), pal.mid);
   assert.equal(computeBeeLineColor(1, 0.5, pal), pal.mid);
+});
+
+test('BeeLine groups inline words by rendered line coordinates with subpixel tolerance', () => {
+  const a = { top: 10, left: 4 };
+  const b = { top: 11.5, left: 42 };
+  const c = { top: 31, left: 4 };
+  const d = { top: 31.8, left: 46 };
+  const e = { top: 52, left: 4 };
+  const lines = groupBeeLineWords([a, b, c, d, e]);
+  assert.deepEqual(lines, [[a, b], [c, d], [e]]);
+  assert.equal(groupBeeLineWords([a, b], 1)[0].length, 1);
 });
 
 test('procedural noise generators produce bounded, spectrally ordered white/pink/brown noise', () => {
